@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> ROYAL HOTEL | User Profile</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">ROYAL<span>HOTEL</span></div>
+
+        <nav>
+            <a href="#profile">My Profile</a>
+            <a href="#booking-history">My Bookings</a>
+        </nav>
+
+        <div class="nav-user">
+            <span>👤</span>
+            <span id="navUserName">Lucky</span>
+        </div>
+    </header>
+
+
+    <main class="container">
+        <section class="welcome-section">
+            <div>
+                <p class="welcome-label">MY ACCOUNT</p>
+                <h1>Welcome, <span id="welcomeName">Lucky</span>!</h1>
+                <p>Manage your personal details and hotel reservations.</p>
+            </div>
+        </section>
+        <section id="profile" class="profile-section">
+             <div class="section-title">
+                <div>
+                    <h2>Personal Information</h2>
+                    <p>View and update your account information.</p>
+                </div>
+
+                <button id="editButton" class="btn primary-btn">
+                     Edit Profile
+                </button>
+            </div>
+            <div class="profile-header">
+
+                <div class="avatar" id="avatar">A</div>
+
+                <div class="profile-heading">
+                    <h2 id="profileDisplayName">Lucky</h2>
+                    <p>ROYAL HOTEL  Member</p>
+                    <span class="member-badge">Verified Guest</span>
+                </div>
+
+            </div>
+            <form id="profileForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName"
+                            value="Lucky" disabled required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email"
+                            value="Lucky@example.com" disabled required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone"
+                            value="9876543210"
+                            pattern="[0-9]{10}" maxlength="10"
+                            disabled required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" id="dob"
+                            value="2004-05-15" disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" disabled>
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                            <option value="Other">Other</option>
+                            <option value="Prefer not to say">Prefer not to say</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city"
+                            value="Bengaluru" disabled required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="address">Full Address</label>
+                        <textarea id="address" rows="3"
+                            disabled>MG Road, Bengaluru, Karnataka</textarea>
+                    </div>
+
+                </div>
+                <div id="formActions" class="form-actions hidden">
+
+                    <button type="submit" class="btn primary-btn">
+                        Save Changes
+                    </button>
+
+                    <button type="button" id="cancelButton"
+                        class="btn secondary-btn">
+                        Cancel
+                    </button>
+
+                </div>
+
+                <p id="profileMessage" class="message"></p>
+
+            </form>
+
+        </section>
+        <section id="booking-history" class="booking-section">
+
+            <div class="section-title">
+                <div>
+                    <h2>My Booking History</h2>
+                    <p>All your hotel reservations in one place.</p>
+                </div>
+            </div>
+            <div class="summary-grid">
+
+                <div class="summary-card">
+                    <div class="summary-icon purple">🏨</div>
+                    <div>
+                        <p>Total Bookings</p>
+                        <h3 id="totalBookings">0</h3>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon green">✓</div>
+                    <div>
+                        <p>Confirmed</p>
+                        <h3 id="confirmedBookings">0</h3>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon orange">⌛</div>
+                    <div>
+                        <p>Pending</p>
+                        <h3 id="pendingBookings">0</h3>
+                    </div>
+                </div>
+
+            </div>
+            <div class="booking-toolbar">
+
+                <input type="search"
+                    id="searchInput"
+                    placeholder="🔍 Search hotel name...">
+
+                <select id="statusFilter">
+                    <option value="All">All Bookings</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+
+            </div>
+            <div id="bookingList" class="booking-list"></div>
+        </section>
+
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
