@@ -20,8 +20,6 @@ const userProfiles = {
     }
 };
 
-
-// 2. LUCKY AND SAM BOOKING DETAILS
 const defaultBookingsByUser = {
 
     lucky: [
@@ -107,9 +105,6 @@ const defaultBookingsByUser = {
         }
     ]
 };
-
-
-// 3. LOCAL STORAGE FUNCTIONS
 function loadData(key, fallback) {
     try {
         const savedData = localStorage.getItem(key);
@@ -123,10 +118,6 @@ function loadData(key, fallback) {
 
     return fallback;
 }
-
-
-// Use versioned keys to avoid old empty demo data
-// from previous versions of the project.
 let currentUser =
     localStorage.getItem("royalHotelCurrentUser") || "lucky";
 
@@ -136,9 +127,6 @@ if (!userProfiles[currentUser]) {
 
 const profileKey = () => "royalHotelProfile_v2_" + currentUser;
 const bookingKey = () => "royalHotelBookings_v2_" + currentUser;
-
-
-// 4. LOAD SELECTED USER PROFILE AND BOOKINGS
 let profile = loadData(
     profileKey(),
     { ...userProfiles[currentUser] }
@@ -148,9 +136,6 @@ let bookings = loadData(
     bookingKey(),
     defaultBookingsByUser[currentUser].map(booking => ({ ...booking }))
 );
-
-
-// 5. HTML ELEMENT HELPER
 function getElement(...ids) {
     for (const id of ids) {
         const element = document.getElementById(id);
@@ -162,9 +147,6 @@ function getElement(...ids) {
 
     return null;
 }
-
-
-// 6. DISPLAY PROFILE INFORMATION
 function displayProfile() {
 
     const fields = {
@@ -218,9 +200,6 @@ function displayProfile() {
             profile.fullName.charAt(0).toUpperCase();
     }
 }
-
-
-// 7. SAVE PROFILE INFORMATION
 function saveProfile() {
 
     const fields = [
@@ -268,9 +247,6 @@ function saveProfile() {
     alert("Profile updated successfully!");
     setProfileEditing(false);
 }
-
-
-// 8. EDIT PROFILE
 function setProfileEditing(enabled) {
 
     const fields = [
@@ -302,16 +278,10 @@ function setProfileEditing(enabled) {
         cancelBtn.hidden = !enabled;
     }
 }
-
-
-// 9. CANCEL PROFILE EDITING
 function cancelProfileEdit() {
     displayProfile();
     setProfileEditing(false);
 }
-
-
-// 10. SAVE BOOKINGS
 function saveBookings() {
 
     localStorage.setItem(
@@ -319,9 +289,6 @@ function saveBookings() {
         JSON.stringify(bookings)
     );
 }
-
-
-// 11. FORMAT DATE
 function formatDate(dateString) {
 
     const date = new Date(dateString + "T00:00:00");
@@ -333,8 +300,6 @@ function formatDate(dateString) {
     });
 }
 
-
-// 12. FORMAT PRICE
 function formatPrice(amount) {
 
     return new Intl.NumberFormat("en-IN", {
@@ -343,9 +308,6 @@ function formatPrice(amount) {
         maximumFractionDigits: 0
     }).format(amount);
 }
-
-
-// 13. PREVENT HTML INJECTION IN BOOKING TEXT
 function escapeHTML(value) {
 
     return String(value).replace(/[&<>"']/g, character => ({
@@ -356,9 +318,6 @@ function escapeHTML(value) {
         "'": "&#039;"
     })[character]);
 }
-
-
-// 14. UPDATE BOOKING SUMMARY
 function updateSummary() {
 
     const total = bookings.length;
@@ -397,8 +356,6 @@ function updateSummary() {
     }
 }
 
-
-// 15. DISPLAY BOOKING HISTORY
 function displayBookings() {
 
     const bookingList = document.getElementById("bookingList");
@@ -516,8 +473,6 @@ function displayBookings() {
     }).join("");
 }
 
-
-// 16. CANCEL A BOOKING
 function cancelBooking(bookingId) {
 
     const booking = bookings.find(
@@ -544,9 +499,6 @@ function cancelBooking(bookingId) {
 
     alert("Booking cancelled successfully!");
 }
-
-
-// 17. USER SWITCHING
 const userSwitcher = document.getElementById("userSwitcher");
 
 if (userSwitcher) {
@@ -565,22 +517,16 @@ if (userSwitcher) {
             "royalHotelCurrentUser",
             currentUser
         );
-
-        // Load selected user's profile
         profile = loadData(
             profileKey(),
             { ...userProfiles[currentUser] }
         );
-
-        // Load selected user's bookings
         bookings = loadData(
             bookingKey(),
             defaultBookingsByUser[currentUser].map(
                 booking => ({ ...booking })
             )
         );
-
-        // Clear search and reset filter
         const searchInput = getElement("searchInput", "bookingSearch");
         const statusFilter = getElement("statusFilter");
 
@@ -591,8 +537,6 @@ if (userSwitcher) {
         if (statusFilter) {
             statusFilter.value = "All";
         }
-
-        // Refresh complete dashboard
         displayProfile();
         displayBookings();
         updateSummary();
@@ -600,25 +544,16 @@ if (userSwitcher) {
         setProfileEditing(false);
     });
 }
-
-
-// 18. SEARCH BOOKINGS
 const searchInput = getElement("searchInput", "bookingSearch");
 
 if (searchInput) {
     searchInput.addEventListener("input", displayBookings);
 }
-
-
-// 19. FILTER BOOKINGS
 const statusFilter = document.getElementById("statusFilter");
 
 if (statusFilter) {
     statusFilter.addEventListener("change", displayBookings);
 }
-
-
-// 20. BOOKING CANCEL BUTTON EVENT
 const bookingList = document.getElementById("bookingList");
 
 if (bookingList) {
@@ -632,10 +567,6 @@ if (bookingList) {
         }
     });
 }
-
-
-// 21. PROFILE BUTTON EVENTS
-
 const editBtn = getElement("editBtn", "editProfileBtn", "editButton");
 const profileForm = document.getElementById("profileForm");
 
@@ -657,8 +588,6 @@ const cancelBtn = getElement("cancelBtn", "cancelEditBtn", "cancelButton");
 if (cancelBtn) {
     cancelBtn.addEventListener("click", cancelProfileEdit);
 }
-
-// 22. INITIAL WEBSITE DISPLAY
 displayProfile();
 displayBookings();
 updateSummary();
