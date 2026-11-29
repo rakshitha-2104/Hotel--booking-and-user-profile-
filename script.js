@@ -1,280 +1,364 @@
-// ============================================
-// 1. USER PROFILE DATA
-// ============================================
+const userProfiles = {
+    lucky: {
+        fullName: "Lucky",
+        email: "lucky@example.com",
+        phone: "9876543210",
+        dob: "2004-05-15",
+        gender: "Female",
+        city: "Bengaluru",
+        address: "MG Road, Bengaluru, Karnataka"
+    },
 
-// Default profile information
-const defaultProfile = {
-    fullName: "Lucky",
-    email: "Lucky@example.com",
-    phone: "9876543210",
-    dob: "2004-05-15",
-    gender: "Female",
-    city: "Bengaluru",
-    address: "MG Road, Bengaluru, Karnataka"
+    sam: {
+        fullName: "Sam",
+        email: "sam@example.com",
+        phone: "9876501234",
+        dob: "2003-08-20",
+        gender: "Male",
+        city: "Mysuru",
+        address: "Vijayanagar, Mysuru, Karnataka"
+    }
 };
 
-// Load profile from LocalStorage
+
+// 2. LUCKY AND SAM BOOKING DETAILS
+const defaultBookingsByUser = {
+
+    lucky: [
+        {
+            id: "LCK1001",
+            hotel: "Royal Grand Palace Hotel",
+            location: "Bengaluru, India",
+            checkIn: "2026-12-10",
+            checkOut: "2026-12-12",
+            guests: 2,
+            rooms: 1,
+            amount: 8500,
+            status: "Confirmed"
+        },
+        {
+            id: "LCK1002",
+            hotel: "Royal Ocean View Resort",
+            location: "Goa, India",
+            checkIn: "2026-12-20",
+            checkOut: "2026-12-23",
+            guests: 3,
+            rooms: 2,
+            amount: 12000,
+            status: "Pending"
+        },
+        {
+            id: "LCK1003",
+            hotel: "Royal Comfort Inn",
+            location: "Mysuru, India",
+            checkIn: "2026-08-15",
+            checkOut: "2026-08-17",
+            guests: 2,
+            rooms: 1,
+            amount: 5000,
+            status: "Cancelled"
+        }, 
+        {
+            id: "LCK1004",
+            hotel: "Royal Emperial resort",
+            location: "Kochi, India",
+            checkIn: "2026-01-15",
+            checkOut: "2026-01-17",
+            guests: 2,
+            rooms: 1,
+            amount: 50000,
+            status: "Pending" 
+        }
+    ],
+
+    sam: [
+        {
+            id: "SAM2001",
+            hotel: "Royal Mountain View Resort",
+            location: "Ooty, India",
+            checkIn: "2026-12-20",
+            checkOut: "2026-12-23",
+            guests: 2,
+            rooms: 1,
+            amount: 9500,
+            status: "Confirmed"
+        },
+        {
+            id: "SAM2002",
+            hotel: "Royal Sunshine Beach Hotel",
+            location: "Mangaluru, India",
+            checkIn: "2026-12-25",
+            checkOut: "2026-12-27",
+            guests: 4,
+            rooms: 2,
+            amount: 15000,
+            status: "Pending"
+        },
+        {
+            id: "SAM2003",
+            hotel: "Royal City Park Hotel",
+            location: "Chennai, India",
+            checkIn: "2026-09-10",
+            checkOut: "2026-09-12",
+            guests: 2,
+            rooms: 1,
+            amount: 6500,
+            status: "Cancelled"
+        }
+    ]
+};
+
+
+// 3. LOCAL STORAGE FUNCTIONS
 function loadData(key, fallback) {
     try {
-        const saved = localStorage.getItem(key);
-        return saved ? JSON.parse(saved) : fallback;
+        const savedData = localStorage.getItem(key);
+
+        if (savedData !== null) {
+            return JSON.parse(savedData);
+        }
     } catch (error) {
-        return fallback;
+        console.error("Error loading data:", error);
+    }
+
+    return fallback;
+}
+
+
+// Use versioned keys to avoid old empty demo data
+// from previous versions of the project.
+let currentUser =
+    localStorage.getItem("royalHotelCurrentUser") || "lucky";
+
+if (!userProfiles[currentUser]) {
+    currentUser = "lucky";
+}
+
+const profileKey = () => "royalHotelProfile_v2_" + currentUser;
+const bookingKey = () => "royalHotelBookings_v2_" + currentUser;
+
+
+// 4. LOAD SELECTED USER PROFILE AND BOOKINGS
+let profile = loadData(
+    profileKey(),
+    { ...userProfiles[currentUser] }
+);
+
+let bookings = loadData(
+    bookingKey(),
+    defaultBookingsByUser[currentUser].map(booking => ({ ...booking }))
+);
+
+
+// 5. HTML ELEMENT HELPER
+function getElement(...ids) {
+    for (const id of ids) {
+        const element = document.getElementById(id);
+
+        if (element) {
+            return element;
+        }
+    }
+
+    return null;
+}
+
+
+// 6. DISPLAY PROFILE INFORMATION
+function displayProfile() {
+
+    const fields = {
+        fullName: profile.fullName,
+        email: profile.email,
+        phone: profile.phone,
+        dob: profile.dob,
+        gender: profile.gender,
+        city: profile.city,
+        address: profile.address
+    };
+
+    Object.entries(fields).forEach(([id, value]) => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.value = value;
+        }
+    });
+
+    const firstName = profile.fullName.split(" ")[0];
+
+    const welcomeName = getElement("welcomeName");
+
+    if (welcomeName) {
+        welcomeName.textContent = firstName;
+    }
+
+    const welcomeMessage = getElement("welcomeMessage");
+
+    if (welcomeMessage) {
+        welcomeMessage.textContent = "Welcome, " + firstName + "!";
+    }
+
+    const profileName = getElement("profileName","profileDisplayName");
+
+    if (profileName) {
+        profileName.textContent = profile.fullName;
+    }
+
+    const navUserName = getElement("navUserName");
+
+    if (navUserName) {
+        navUserName.textContent = profile.fullName;
+    }
+
+    const avatarInitial = getElement("avatarInitial","avatar");
+
+    if (avatarInitial) {
+        avatarInitial.textContent =
+            profile.fullName.charAt(0).toUpperCase();
     }
 }
 
-let profile = loadData("stayEaseProfile", defaultProfile);
 
+// 7. SAVE PROFILE INFORMATION
+function saveProfile() {
 
-// Profile form elements
-const profileForm = document.getElementById("profileForm");
-const editButton = document.getElementById("editButton");
-const cancelButton = document.getElementById("cancelButton");
-const formActions = document.getElementById("formActions");
-const profileMessage = document.getElementById("profileMessage");
-
-const profileFields = [
-    "fullName",
-    "email",
-    "phone",
-    "dob",
-    "gender",
-    "city",
-    "address"
-];
-
-
-// Display profile information
-function displayProfile() {
-
-    profileFields.forEach(function (field) {
-        document.getElementById(field).value =
-            profile[field] || "";
-    });
-
-    document.getElementById("profileDisplayName").textContent =
-        profile.fullName;
-
-    document.getElementById("navUserName").textContent =
-        profile.fullName;
-
-    document.getElementById("welcomeName").textContent =
-        profile.fullName.split(" ")[0];
-
-    document.getElementById("avatar").textContent =
-        profile.fullName.charAt(0).toUpperCase();
-}
-
-displayProfile();
-
-
-// Enable profile editing
-editButton.addEventListener("click", function () {
-
-    profileFields.forEach(function (field) {
-        document.getElementById(field).disabled = false;
-    });
-
-    editButton.classList.add("hidden");
-    formActions.classList.remove("hidden");
-
-    profileMessage.textContent = "";
-
-});
-
-
-// Save profile information
-profileForm.addEventListener("submit", function (event) {
-
-    event.preventDefault();
+    const fields = [
+        "fullName",
+        "email",
+        "phone",
+        "dob",
+        "gender",
+        "city",
+        "address"
+    ];
 
     const updatedProfile = {};
 
-    profileFields.forEach(function (field) {
+    fields.forEach(id => {
+        const element = document.getElementById(id);
 
-        updatedProfile[field] =
-            document.getElementById(field).value.trim();
-
+        if (element) {
+            updatedProfile[id] = element.value.trim();
+        }
     });
 
-    if (profileFields.some(field => !updatedProfile[field])) {
-        profileMessage.textContent = "Please complete all profile fields.";
+    if (!updatedProfile.fullName ||
+        !updatedProfile.email ||
+        !updatedProfile.phone) {
+
+        alert("Please fill in your name, email and phone number.");
         return;
     }
 
-    if (!/^[0-9]{10}$/.test(updatedProfile.phone)) {
-        profileMessage.textContent = "Enter a valid 10-digit phone number.";
+    if (!/^\d{10}$/.test(updatedProfile.phone)) {
+        alert("Please enter a valid 10-digit phone number.");
         return;
     }
 
     profile = updatedProfile;
 
     localStorage.setItem(
-        "stayEaseProfile",
+        profileKey(),
         JSON.stringify(profile)
     );
 
     displayProfile();
 
-    profileFields.forEach(function (field) {
-        document.getElementById(field).disabled = true;
+    alert("Profile updated successfully!");
+    setProfileEditing(false);
+}
+
+
+// 8. EDIT PROFILE
+function setProfileEditing(enabled) {
+
+    const fields = [
+        "fullName",
+        "email",
+        "phone",
+        "dob",
+        "gender",
+        "city",
+        "address"
+    ];
+
+    fields.forEach(id => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.disabled = !enabled;
+        }
     });
 
-    editButton.classList.remove("hidden");
-    formActions.classList.add("hidden");
+    const saveBtn = getElement("saveBtn", "saveProfileBtn","saveButton");
+    const cancelBtn = getElement("cancelBtn", "cancelEditBtn" ,"cancelButton");
 
-    profileMessage.textContent =
-        "Your profile has been updated successfully!";
-
-});
-
-
-// Cancel profile editing
-cancelButton.addEventListener("click", function () {
-
-    displayProfile();
-
-    profileFields.forEach(function (field) {
-        document.getElementById(field).disabled = true;
-    });
-
-    editButton.classList.remove("hidden");
-    formActions.classList.add("hidden");
-
-    profileMessage.textContent = "Your changes were discarded.";
-
-});
-
-
-// ============================================
-// 2. HOTEL BOOKING INFORMATION
-// ============================================
-
-// Sample hotel booking records
-const defaultBookings = [
-
-    {
-        id: "STY1001",
-        hotel: "Royal Grand Palace Hotel",
-        location: "Bengaluru, India",
-        checkIn: "2026-12-10",
-        checkOut: "2026-12-12",
-        guests: 2,
-        rooms: 1,
-        amount: 8500,
-        status: "Confirmed"
-    },
-
-    {
-        id: "STY1002",
-        hotel: "Royal Ocean View Resort",
-        location: "Goa, India",
-        checkIn: "2026-10-05",
-        checkOut: "2026-10-08",
-        guests: 3,
-        rooms: 2,
-        amount: 12000,
-        status: "Pending"
-    },
-
-    {
-        id: "STY1003",
-        hotel: "Royal Comfort Inn",
-        location: "Mysuru, India",
-        checkIn: "2026-08-15",
-        checkOut: "2026-08-17",
-        guests: 2,
-        rooms: 1,
-        amount: 5000,
-        status: "Cancelled"
-    },
-
-    {
-        id: "STY1004",
-        hotel: "Royal Sunshine Beach Hotel",
-        location: "Mangaluru, India",
-        checkIn: "2026-07-20",
-        checkOut: "2026-07-23",
-        guests: 4,
-        rooms: 2,
-        amount: 15000,
-        status: "Confirmed"
+    if (saveBtn) {
+        saveBtn.hidden = !enabled;
     }
 
-];
+    if (cancelBtn) {
+        cancelBtn.hidden = !enabled;
+    }
+}
 
 
-// Load previous bookings
-let bookings = loadData("stayEaseBookings", defaultBookings);
+// 9. CANCEL PROFILE EDITING
+function cancelProfileEdit() {
+    displayProfile();
+    setProfileEditing(false);
+}
 
 
-// Save bookings
+// 10. SAVE BOOKINGS
 function saveBookings() {
 
     localStorage.setItem(
-        "stayEaseBookings",
+        bookingKey(),
         JSON.stringify(bookings)
     );
-
 }
 
 
-// ============================================
-// 3. HTML SAFE TEXT
-// ============================================
+// 11. FORMAT DATE
+function formatDate(dateString) {
 
-// Escape text before displaying dynamic values in HTML
-function escapeHTML(value) {
+    const date = new Date(dateString + "T00:00:00");
 
-    return String(value).replace(/[&<>"']/g, function (char) {
-
-        const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        };
-
-        return entities[char];
-
-    });
-
-}
-
-
-// ============================================
-// 4. DATE AND PRICE FORMATTING
-// ============================================
-
-function formatDate(date) {
-
-    const parsedDate = new Date(date + "T00:00:00");
-
-    if (Number.isNaN(parsedDate.getTime())) {
-        return "Not available";
-    }
-
-    return parsedDate.toLocaleDateString("en-IN", {
+    return date.toLocaleDateString("en-IN", {
         day: "2-digit",
         month: "short",
         year: "numeric"
     });
-
 }
 
 
+// 12. FORMAT PRICE
 function formatPrice(amount) {
 
-    return "₹" + Number(amount).toLocaleString("en-IN");
-
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0
+    }).format(amount);
 }
 
 
-// ============================================
-// 5. BOOKING SUMMARY
-// ============================================
+// 13. PREVENT HTML INJECTION IN BOOKING TEXT
+function escapeHTML(value) {
 
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+
+// 14. UPDATE BOOKING SUMMARY
 function updateSummary() {
 
     const total = bookings.length;
@@ -287,37 +371,55 @@ function updateSummary() {
         booking => booking.status === "Pending"
     ).length;
 
-    document.getElementById("totalBookings").textContent = total;
+    const cancelled = bookings.filter(
+        booking => booking.status === "Cancelled"
+    ).length;
 
-    document.getElementById("confirmedBookings").textContent =
-        confirmed;
+    const totalElement = getElement("totalBookings");
+    const confirmedElement = getElement("confirmedBookings");
+    const pendingElement = getElement("pendingBookings");
+    const cancelledElement = getElement("cancelledBookings");
 
-    document.getElementById("pendingBookings").textContent =
-        pending;
+    if (totalElement) {
+        totalElement.textContent = total;
+    }
 
+    if (confirmedElement) {
+        confirmedElement.textContent = confirmed;
+    }
+
+    if (pendingElement) {
+        pendingElement.textContent = pending;
+    }
+
+    if (cancelledElement) {
+        cancelledElement.textContent = cancelled;
+    }
 }
 
 
-// ============================================
-// 6. DISPLAY BOOKING HISTORY
-// ============================================
-
-const bookingList = document.getElementById("bookingList");
-
-const searchInput = document.getElementById("searchInput");
-
-const statusFilter = document.getElementById("statusFilter");
-
-
+// 15. DISPLAY BOOKING HISTORY
 function displayBookings() {
 
-    const searchText = searchInput.value.toLowerCase().trim();
+    const bookingList = document.getElementById("bookingList");
 
-    const selectedStatus = statusFilter.value;
+    if (!bookingList) {
+        console.error("bookingList element not found in HTML.");
+        return;
+    }
 
+    const searchInput = getElement("searchInput", "bookingSearch");
+    const statusFilter = getElement("statusFilter");
 
-    // Search and filter bookings
-    const filteredBookings = bookings.filter(function (booking) {
+    const searchText = searchInput
+        ? searchInput.value.toLowerCase().trim()
+        : "";
+
+    const selectedStatus = statusFilter
+        ? statusFilter.value
+        : "All";
+
+    const filteredBookings = bookings.filter(booking => {
 
         const matchesSearch =
             booking.hotel.toLowerCase().includes(searchText) ||
@@ -329,150 +431,94 @@ function displayBookings() {
             booking.status === selectedStatus;
 
         return matchesSearch && matchesStatus;
-
     });
 
-
-    bookingList.innerHTML = "";
-
-
-    // Display message if no bookings exist
     if (filteredBookings.length === 0) {
 
         bookingList.innerHTML = `
-            <div class="empty-message">
-                <h3>No Bookings Found</h3>
-                <p>Try changing your search or filter.</p>
+            <div class="no-bookings">
+                <h3>No bookings found</h3>
+                <p>Try another search or booking status.</p>
             </div>
         `;
 
         return;
-
     }
 
+    bookingList.innerHTML = filteredBookings.map(booking => {
 
-    // Create booking cards
-    filteredBookings.forEach(function (booking) {
+        const statusClass = booking.status.toLowerCase();
 
-        const card = document.createElement("div");
+        return `
+            <div class="booking-card">
 
-        card.className = "booking-card";
+                <div class="booking-info">
 
-        card.innerHTML = `
+                    <h3>${escapeHTML(booking.hotel)}</h3>
 
-            <div class="booking-top">
-
-                <div class="hotel-info">
-
-                    <h3>🏨 ${escapeHTML(booking.hotel)}</h3>
-
-                    <p>📍 ${escapeHTML(booking.location)}</p>
-
-                    <p class="booking-id">
-                        Booking ID: ${escapeHTML(booking.id)}
+                    <p>
+                        ${escapeHTML(booking.location)}
                     </p>
 
-                </div>
-
-                <span class="status ${booking.status}">
-                    ${booking.status}
-                </span>
-
-            </div>
-
-
-            <div class="booking-details">
-
-                <div class="detail-item">
-                    <small>Check-in</small>
-                    <strong>${formatDate(booking.checkIn)}</strong>
-                </div>
-
-                <div class="detail-item">
-                    <small>Check-out</small>
-                    <strong>${formatDate(booking.checkOut)}</strong>
-                </div>
-
-                <div class="detail-item">
-                    <small>Guests</small>
-                    <strong>${booking.guests} Guests</strong>
-                </div>
-
-                <div class="detail-item">
-                    <small>Rooms</small>
-                    <strong>${booking.rooms} Rooms</strong>
-                </div>
-
-            </div>
-
-
-            <div class="booking-bottom">
-
-                <div>
-                    <p class="amount-label">Total Booking Amount</p>
-
-                    <p class="booking-price">
-                        ${formatPrice(booking.amount)}
+                    <p>
+                        <strong>Booking ID:</strong>
+                        ${escapeHTML(booking.id)}
                     </p>
+
+                    <p>
+                        <strong>Check-in:</strong>
+                        ${formatDate(booking.checkIn)}
+                    </p>
+
+                    <p>
+                        <strong>Check-out:</strong>
+                        ${formatDate(booking.checkOut)}
+                    </p>
+
+                    <p>
+                        <strong>Guests:</strong>
+                        ${Number(booking.guests)}
+                    </p>
+
+                    <p>
+                        <strong>Rooms:</strong>
+                        ${Number(booking.rooms)}
+                    </p>
+
+                    <h4>${formatPrice(Number(booking.amount))}</h4>
+
                 </div>
 
-                <button
-                    class="cancel-btn"
-                    data-id="${escapeHTML(booking.id)}"
-                    ${booking.status === "Cancelled" ? "disabled" : ""}
-                >
+                <div class="booking-actions">
 
-                    ${booking.status === "Cancelled"
-                        ? "Booking Cancelled"
-                        : "Cancel Booking"}
+                    <span class="booking-status ${statusClass}">
+                        ${escapeHTML(booking.status)}
+                    </span>
 
-                </button>
+                    ${
+                        booking.status !== "Cancelled"
+                        ? `
+                            <button
+                                class="cancel-booking-btn"
+                                data-booking-id="${escapeHTML(booking.id)}"
+                                type="button">
+                                Cancel Booking
+                            </button>
+                        `
+                        : ""
+                    }
+
+                </div>
 
             </div>
-
         `;
 
-
-        bookingList.appendChild(card);
-
-    });
-
+    }).join("");
 }
 
 
-// ============================================
-// 7. SEARCH HOTEL BOOKINGS
-// ============================================
-
-searchInput.addEventListener("input", function () {
-
-    displayBookings();
-
-});
-
-
-// ============================================
-// 8. FILTER BOOKINGS BY STATUS
-// ============================================
-
-statusFilter.addEventListener("change", function () {
-
-    displayBookings();
-
-});
-
-
-// ============================================
-// 9. CANCEL HOTEL BOOKING
-// ============================================
-
-bookingList.addEventListener("click", function (event) {
-
-    if (!event.target.classList.contains("cancel-btn")) {
-        return;
-    }
-
-    const bookingId = event.target.dataset.id;
+// 16. CANCEL A BOOKING
+function cancelBooking(bookingId) {
 
     const booking = bookings.find(
         item => item.id === bookingId
@@ -482,42 +528,141 @@ bookingList.addEventListener("click", function (event) {
         return;
     }
 
-
     const confirmCancel = confirm(
-        "Are you sure you want to cancel this hotel booking?"
+        "Are you sure you want to cancel this booking?"
     );
-
 
     if (!confirmCancel) {
         return;
     }
 
-
-    // Update booking status
     booking.status = "Cancelled";
 
-
-    // Save updated booking information
     saveBookings();
-
-
-    // Refresh the screen
     displayBookings();
-
     updateSummary();
 
-
     alert("Booking cancelled successfully!");
+}
 
-});
+
+// 17. USER SWITCHING
+const userSwitcher = document.getElementById("userSwitcher");
+
+if (userSwitcher) {
+
+    userSwitcher.value = currentUser;
+
+    userSwitcher.addEventListener("change", function () {
+
+        currentUser = this.value;
+
+        if (!userProfiles[currentUser]) {
+            currentUser = "lucky";
+        }
+
+        localStorage.setItem(
+            "royalHotelCurrentUser",
+            currentUser
+        );
+
+        // Load selected user's profile
+        profile = loadData(
+            profileKey(),
+            { ...userProfiles[currentUser] }
+        );
+
+        // Load selected user's bookings
+        bookings = loadData(
+            bookingKey(),
+            defaultBookingsByUser[currentUser].map(
+                booking => ({ ...booking })
+            )
+        );
+
+        // Clear search and reset filter
+        const searchInput = getElement("searchInput", "bookingSearch");
+        const statusFilter = getElement("statusFilter");
+
+        if (searchInput) {
+            searchInput.value = "";
+        }
+
+        if (statusFilter) {
+            statusFilter.value = "All";
+        }
+
+        // Refresh complete dashboard
+        displayProfile();
+        displayBookings();
+        updateSummary();
+
+        setProfileEditing(false);
+    });
+}
 
 
-// ============================================
-// 10. INITIALIZE WEBSITE
-// ============================================
+// 18. SEARCH BOOKINGS
+const searchInput = getElement("searchInput", "bookingSearch");
 
+if (searchInput) {
+    searchInput.addEventListener("input", displayBookings);
+}
+
+
+// 19. FILTER BOOKINGS
+const statusFilter = document.getElementById("statusFilter");
+
+if (statusFilter) {
+    statusFilter.addEventListener("change", displayBookings);
+}
+
+
+// 20. BOOKING CANCEL BUTTON EVENT
+const bookingList = document.getElementById("bookingList");
+
+if (bookingList) {
+
+    bookingList.addEventListener("click", function(event) {
+
+        const button = event.target.closest(".cancel-booking-btn");
+
+        if (button) {
+            cancelBooking(button.dataset.bookingId);
+        }
+    });
+}
+
+
+// 21. PROFILE BUTTON EVENTS
+
+const editBtn = getElement("editBtn", "editProfileBtn", "editButton");
+const profileForm = document.getElementById("profileForm");
+
+if (editBtn) {
+    editBtn.addEventListener("click", function () {
+        setProfileEditing(true);
+    });
+}
+
+if (profileForm) {
+    profileForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+        saveProfile();
+    });
+}
+
+const cancelBtn = getElement("cancelBtn", "cancelEditBtn", "cancelButton");
+
+if (cancelBtn) {
+    cancelBtn.addEventListener("click", cancelProfileEdit);
+}
+
+// 22. INITIAL WEBSITE DISPLAY
 displayProfile();
-
 displayBookings();
-
 updateSummary();
+setProfileEditing(false);
+
+console.log("RoyalHotel loaded successfully!");
+console.log("Current user:", currentUser);
