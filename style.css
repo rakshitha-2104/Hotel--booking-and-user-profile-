@@ -1,9 +1,3 @@
-/* =========================================
-   ROYAL HOTEL - LUXURY THEME
-   Dark Green + Golden + White
-========================================= */
-
-/* 1. GLOBAL STYLES */
 * {
     margin: 0;
     padding: 0;
@@ -29,6 +23,11 @@ h1, h2, h3 {
 p {
     font-size: 16px;
     color: #777777;
+}
+img {
+    width:100%;
+    height:auto;
+    object-fit: cover;
 }
 
 
@@ -96,7 +95,7 @@ nav a:hover {
     width: 100%;
     max-width: 1200px;
     margin: auto;
-    padding: 50px 20px;
+    padding: 75px 8%;
 }
 
 
@@ -139,7 +138,7 @@ nav a:hover {
 
 .section-title {
     text-align: center;
-    font-size: 34px;
+    font-size: 32px;
     margin-bottom: 40px;
     color: #172b2b;
 }
@@ -202,8 +201,8 @@ nav a:hover {
 }
 
 .profile-heading h2 {
-    font-size: 24px;
-    margin-bottom: 8px;
+    font-size: 34px;
+    margin-bottom: 12px;
 }
 
 .member-badge {
@@ -374,7 +373,7 @@ nav a:hover {
 }
 
 .booking-info h3 {
-    font-size: 20px;
+    font-size: 18px;
     margin-bottom: 12px;
     color: #172b2b;
 }
@@ -382,7 +381,7 @@ nav a:hover {
 .booking-info p {
     margin-bottom: 9px;
     line-height: 1.7;
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .booking-info strong {
@@ -423,11 +422,11 @@ nav a:hover {
 
 .cancel-booking-btn {
     padding: 9px 16px;
-    background-color: #172b2b;
-    color: #ffffff;
+    background-color: #d6b36a;
+    color: #172b2b;
     border: none;
     border-radius: 5px;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
     transition: 0.3s;
@@ -497,7 +496,7 @@ footer p {
     }
 
     .container {
-        padding: 30px 12px;
+        padding: 50px 5%;
     }
 
     .welcome-section {
@@ -510,7 +509,7 @@ footer p {
 
     .profile-section,
     .booking-section {
-        padding: 25px 18px;
+        padding: 30px 18px;
     }
 
     .section-title {
